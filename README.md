@@ -22,7 +22,7 @@ A piece with no photos still shows, with a stone placeholder, so a design can be
 
 ## Go live (one time)
 
-1. **Cloudflare Pages**: Workers & Pages > Create > Pages > Connect to Git > pick this repository. Framework preset: None. Build command: leave empty. Output directory: `/`. Deploy.
+1. **Cloudflare Pages**: Workers & Pages > Create > Pages > Connect to Git > pick this repository. Framework preset: None. Build command: `exit 0` (this is what makes the `/api` functions deploy). Output directory: `/`. Deploy.
 2. **Waitlist storage** (Pages project > Settings):
    - Variables and Secrets > add secret `KIT_API_KEY` with a v4 API key from the ALVEO Kit account (Kit > Settings > Developer). Every email is added to Kit and tagged. The tags are created in Kit by the site the first time each is needed, so there is nothing to set up in Kit.
    - **Required for feedback:** Storage & Databases > KV > create a namespace called `alveo-waitlist`, then Settings > Bindings > add KV binding named `WAITLIST`. Votes and suggestions are saved only here. It also keeps which piece each person asked about and which link sent them.
