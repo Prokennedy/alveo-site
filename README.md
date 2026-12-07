@@ -50,14 +50,9 @@ Give each creator a link ending in `?ref=theirname`, for example `https://your-s
 
 ## Reading the feedback
 
-With `ADMIN_KEY` set, each of these links downloads a spreadsheet (replace `THAT_TEXT` with the key):
+Open `https://alveojewelry.com/admin`, paste your `ADMIN_KEY`, and choose Unlock. The page shows the vote tally and has download buttons for the votes, suggestions and waitlist spreadsheets. The key is not saved anywhere, so paste it each visit. If the key is wrong or missing in Cloudflare, the page says which.
 
-| Link | What you get |
-| --- | --- |
-| `https://your-site/api/waitlist?key=THAT_TEXT` | Waitlist emails, with the pieces each person asked about |
-| `https://your-site/api/feedback?key=THAT_TEXT&type=tally` | Love it / Maybe / Not for me counts per piece, most loved first |
-| `https://your-site/api/feedback?key=THAT_TEXT&type=votes` | Every vote with its comment |
-| `https://your-site/api/feedback?key=THAT_TEXT&type=ideas` | Every "What would you like to see?" suggestion |
+Direct links also work if the key has only letters and numbers: `/api/feedback?key=KEY&type=tally` (or `votes`, `ideas`) and `/api/waitlist?key=KEY`.
 
 Votes need no email. Each browser gets one vote per piece, and voting again replaces the earlier vote. Voting is on every piece page (Drop 01 and future) and on the Future drops page.
 

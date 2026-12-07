@@ -10,6 +10,7 @@
    Uses the same KV binding as the waitlist (WAITLIST) and the same ADMIN_KEY secret.
    Votes are saved under v:<piece>:<visitor>, ideas under i:<time>:<random>.
 */
+import { adminDenied } from '../../lib/admin.js';
 import { isPiece, kitVote, validEmail } from '../../lib/kit.js';
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -75,9 +76,10 @@ const cell = c => { let s = String(c == null ? '' : c); if (/^[=+\-@\t\r]/.test(
 
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams;
-  if (!env.ADMIN_KEY || q.get('key') !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
+  const denied = adminDenied(request, env);
+  if (denied) return denied;
   if (!env.WAITLIST) return new Response('No KV store is bound.', { status: 503 });
-  const type = q.get('type') || 'tally';
+  const type = q.get('type') || q.get('amp;type') || 'tally'; // amp;type: a link copied with &amp; in it
   let rows;
   if (type === 'ideas') {
     rows = [['when', 'suggestion', 'about', 'would_wear', 'tone', 'email', 'ref', 'country']];

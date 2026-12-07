@@ -9,6 +9,7 @@
    KIT_TAG_IDS   optional, comma separated ids of extra Kit tags to add to every signup.
    ADMIN_KEY     optional secret that unlocks the CSV download.
 */
+import { adminDenied } from '../../lib/admin.js';
 import { isPiece, kitSubscribe, validEmail, voteTag, VOTES } from '../../lib/kit.js';
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -63,8 +64,8 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const key = new URL(request.url).searchParams.get('key');
-  if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
+  const denied = adminDenied(request, env);
+  if (denied) return denied;
   if (!env.WAITLIST) return new Response('No KV store is bound.', { status: 503 });
   const rows = [['email', 'joined', 'pieces', 'ref', 'src', 'country']];
   let cursor;
