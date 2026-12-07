@@ -1,6 +1,7 @@
 /* ALVEO feedback endpoint (Cloudflare Pages Function), served at /api/feedback.
 
-   POST {type:'vote', piece, vote, note, vid, ref}          one vote per visitor per piece (a new vote replaces the old one)
+   POST {type:'vote', piece, vote, note, vid, ref, email}   one vote per visitor per piece (a new vote replaces the old one).
+                                                            With an email (someone already on the waitlist) the vote is also tagged in Kit.
    POST {type:'idea', text, kinds, wear, tone, email, vid, ref}   a "What would you like to see?" suggestion
    GET  ?key=ADMIN_KEY&type=tally   votes counted per piece, as CSV
    GET  ?key=ADMIN_KEY&type=votes   every vote and comment, as CSV
@@ -9,6 +10,7 @@
    Uses the same KV binding as the waitlist (WAITLIST) and the same ADMIN_KEY secret.
    Votes are saved under v:<piece>:<visitor>, ideas under i:<time>:<random>.
 */
+import { isPiece, kitVote, validEmail } from '../../lib/kit.js';
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const id = (v, n = 60) => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, n);
@@ -20,25 +22,35 @@ export async function onRequestPost({ request, env }) {
   let d = {};
   try { d = await request.json(); } catch (e) { return json({ ok: false, error: 'bad_request' }, 400); }
   if (d.company) return json({ ok: true }); // hidden field only bots fill in
-  if (!env.WAITLIST) return json({ ok: false, error: 'not_configured' }, 503);
+  if (!env.WAITLIST && !env.KIT_API_KEY) return json({ ok: false, error: 'not_configured' }, 503);
 
   const base = { ref: clip(d.ref), country: (request.cf && request.cf.country) || '', ts: new Date().toISOString() };
   const vid = id(d.vid, 40);
   try {
     if (d.type === 'vote') {
       const piece = id(d.piece), vote = String(d.vote || '');
-      if (!piece || !vid || !VOTES.includes(vote)) return json({ ok: false, error: 'bad_request' }, 400);
-      const key = 'v:' + piece + ':' + vid;
-      const old = await env.WAITLIST.get(key, 'json');
-      const note = text(d.note, 600) || (old && old.note) || '';
-      await env.WAITLIST.put(key, JSON.stringify({ ...base, piece, vote, note, vid }));
-      return json({ ok: true });
+      if (!isPiece(piece) || !vid || !VOTES.includes(vote)) return json({ ok: false, error: 'bad_request' }, 400);
+      let email = String(d.email || '').trim().toLowerCase();
+      if (!validEmail(email)) email = '';
+      let saved = false;
+      if (env.WAITLIST) {
+        const key = 'v:' + piece + ':' + vid;
+        const old = await env.WAITLIST.get(key, 'json');
+        const note = text(d.note, 600) || (old && old.note) || '';
+        await env.WAITLIST.put(key, JSON.stringify({ ...base, piece, vote, note, vid, email: email || (old && old.email) || '' }));
+        saved = true;
+      }
+      if (email && env.KIT_API_KEY) {
+        try { await kitVote(env, email, piece, vote); saved = true; } catch (e) { console.log('Kit vote failed', e && e.message); }
+      }
+      return saved ? json({ ok: true }) : json({ ok: false, error: 'not_configured' }, 503);
     }
     if (d.type === 'idea') {
+      if (!env.WAITLIST) return json({ ok: false, error: 'not_configured' }, 503);
       const body = text(d.text, 2000);
       if (body.length < 3) return json({ ok: false, error: 'empty' }, 400);
       let email = String(d.email || '').trim().toLowerCase();
-      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) email = '';
+      if (!validEmail(email)) email = '';
       const key = 'i:' + base.ts + ':' + Math.random().toString(36).slice(2, 8);
       await env.WAITLIST.put(key, JSON.stringify({ ...base, text: body, kinds: clip(d.kinds, 120), wear: clip(d.wear, 120), tone: clip(d.tone, 40), email, vid }));
       return json({ ok: true });
@@ -73,8 +85,8 @@ export async function onRequestGet({ request, env }) {
   } else {
     const votes = await all(env, 'v:');
     if (type === 'votes') {
-      rows = [['when', 'piece', 'vote', 'comment', 'ref', 'country', 'visitor']];
-      for (const v of votes) rows.push([v.ts, v.piece, v.vote, v.note, v.ref, v.country, v.vid]);
+      rows = [['when', 'piece', 'vote', 'comment', 'email', 'ref', 'country', 'visitor']];
+      for (const v of votes) rows.push([v.ts, v.piece, v.vote, v.note, v.email, v.ref, v.country, v.vid]);
     } else {
       const t = {};
       for (const v of votes) { const r = t[v.piece] || (t[v.piece] = { love: 0, maybe: 0, pass: 0, notes: 0 }); if (r[v.vote] != null) r[v.vote]++; if (v.note) r.notes++; }

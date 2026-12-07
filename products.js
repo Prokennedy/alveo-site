@@ -27,7 +27,7 @@
            A piece with no photos yet still shows, with a stone placeholder.
    desc    one short paragraph
 */
-window.ALVEO = {
+(typeof window !== 'undefined' ? window : globalThis).ALVEO = {
 
   products: [
     { slug:'ripple-conch-cuff', name:'The Ripple Conch Cuff', cat:'Ear cuff, no piercing', group:'ear', metal:'gold',
