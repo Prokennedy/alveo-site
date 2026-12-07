@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ALVEO | Feedback results</title>
+<style>
+:root{--bg:#DEDBD4;--card:#EDEBE6;--ink:#1E2225;--mute:#666B6B;--gold:#B3905A;--gold-hi:#DCC592;--line:rgba(30,34,37,.16)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) 20px 5rem}
+h1{font:300 clamp(2rem,6vw,3.2rem)/1.05 Georgia,serif;margin:.4rem 0 1rem;letter-spacing:-.02em}
+h2{font:400 1.4rem Georgia,serif;margin:2.4rem 0 .8rem}
+.eyebrow{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+p{color:var(--mute);max-width:40em}
+form{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.4rem}
+input{flex:1 1 260px;min-width:0;padding:.9em 1.1em;border:1px solid var(--line);border-radius:999px;background:transparent;font:inherit;color:inherit}
+button{font:inherit;cursor:pointer;border:1px solid var(--ink);border-radius:999px;padding:.85em 1.5em;background:var(--ink);color:var(--card)}
+button.line{background:transparent;color:var(--ink)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid #8FAAA6;outline-offset:3px}
+#msg{min-height:1.5em;margin-top:.9rem;color:var(--ink);font-weight:500}
+.btns{display:flex;gap:.6rem;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;background:var(--card);font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:.7rem .9rem;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:500}
+td.love{font-weight:600}
+.bar{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold-hi),var(--gold));margin-top:.35rem}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">ALVEO · private</div>
+  <h1>Feedback results</h1>
+  <p>Paste your admin key to see the vote tally and download the spreadsheets. The key is not saved, so you paste it each visit.</p>
+  <form id="f" autocomplete="off">
+    <input id="k" type="password" placeholder="Admin key" aria-label="Admin key" autocomplete="off" required>
+    <button type="submit">Unlock</button>
+  </form>
+  <div id="msg" role="status"></div>
+
+  <section id="out" hidden>
+    <h2>Votes by piece</h2>
+    <div class="scroll"><table id="tally"></table></div>
+    <p id="empty" hidden>No votes yet.</p>
+    <h2>Download spreadsheets</h2>
+    <div class="btns">
+      <button class="line" data-dl="/api/feedback?type=votes" data-name="alveo-votes.csv">Votes and comments</button>
+      <button class="line" data-dl="/api/feedback?type=ideas" data-name="alveo-ideas.csv">Suggestions</button>
+      <button class="line" data-dl="/api/waitlist" data-name="alveo-waitlist.csv">Waitlist</button>
+      <button class="line" data-dl="/api/feedback?type=tally" data-name="alveo-tally.csv">Tally</button>
+    </div>
+    <p>Files open in Excel, Numbers or Google Sheets. Emails and their tags are also in Kit.</p>
+  </section>
+</main>
+<script>
+let KEY='';
+const $=s=>document.querySelector(s), msg=t=>{$('#msg').textContent=t};
+async function get(url){
+  let r;
+  try{r=await fetch(url,{headers:{'x-admin-key':KEY},cache:'no-store'})}catch(e){throw new Error('Could not reach the site. Check your connection and try again.')}
+  if(r.ok)return r.text();
+  const t=(await r.text()).slice(0,300);
+  if(r.status===401)throw new Error('That key does not match. Check for a missing or extra character and try again.');
+  if(r.status===503)throw new Error(t||'The site is not fully set up yet.');
+  if(r.status===404||r.status===405)throw new Error('The downloads are not available on this address. Open this page on the live site.');
+  throw new Error('Something went wrong ('+r.status+'). Try again in a moment.');
+}
+function parseCSV(t){
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(c!=='\r')cell+=c}
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return rows;
+}
+const nice=s=>s.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+function showTally(csv){
+  const rows=parseCSV(csv).slice(1),tb=$('#tally');tb.textContent='';
+  $('#empty').hidden=rows.length>0;tb.hidden=!rows.length;if(!rows.length)return;
+  const max=Math.max(1,...rows.map(r=>+r[1]||0));
+  const tr=(cells,tag)=>{const e=document.createElement('tr');cells.forEach(c=>{const x=document.createElement(tag);if(c instanceof Node)x.append(c);else x.textContent=c;e.append(x)});return e};
+  tb.append(tr(['Piece','Love it','Maybe','Not for me','Total','Comments'],'th'));
+  rows.forEach(r=>{const name=document.createElement('div');name.textContent=nice(r[0]);const bar=document.createElement('span');bar.className='bar';bar.style.width=Math.round((+r[1]||0)/max*100)+'%';name.append(bar);
+    const e=tr([name,r[1],r[2],r[3],r[4],r[5]],'td');e.children[1].className='love';tb.append(e)});
+}
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();KEY=$('#k').value.trim();if(!KEY){msg('Paste your admin key first.');return}
+  const b=e.target.querySelector('button');b.disabled=true;msg('Checking…');
+  try{showTally(await get('/api/feedback?type=tally'));$('#out').hidden=false;msg('Unlocked.')}
+  catch(err){$('#out').hidden=true;msg(err.message)}
+  b.disabled=false;
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-dl]');if(!b)return;
+  b.disabled=true;msg('Preparing '+b.dataset.name+'…');
+  try{const csv=await get(b.dataset.dl);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=b.dataset.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);msg('Downloaded '+b.dataset.name+'.')}
+  catch(err){msg(err.message)}
+  b.disabled=false;
+});
+</script>
+</body>
+</html>
