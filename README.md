@@ -22,14 +22,27 @@ A piece with no photos still shows, with a stone placeholder, so a design can be
 
 ## Go live (one time)
 
-1. **Cloudflare Pages**: Workers & Pages > Create > Pages > Connect to Git > pick this repository. Framework preset: None. Build command: leave empty. Output directory: `/`. Deploy.
+1. **Cloudflare Pages**: Workers & Pages > Create > Pages > Connect to Git > pick this repository. Framework preset: None. Build command: `exit 0` (this is what makes the `/api` functions deploy). Output directory: `/`. Deploy.
 2. **Waitlist storage** (Pages project > Settings):
-   - Variables and Secrets > add secret `KIT_API_KEY` with a Kit v4 API key (Kit > Settings > Developer). Signups are added to Kit with the tags `source:alveo-waitlist` and `brand:alveo`.
+   - Variables and Secrets > add secret `KIT_API_KEY` with a v4 API key from the ALVEO Kit account (Kit > Settings > Developer). Every email is added to Kit and tagged. The tags are created in Kit by the site the first time each is needed, so there is nothing to set up in Kit.
    - **Required for feedback:** Storage & Databases > KV > create a namespace called `alveo-waitlist`, then Settings > Bindings > add KV binding named `WAITLIST`. Votes and suggestions are saved only here. It also keeps which piece each person asked about and which link sent them.
    - Secret `ADMIN_KEY` (any long random text). It unlocks the downloads in the next section.
    - Redeploy after changing settings (Deployments > Retry deployment).
 3. **Analytics**: Pages project > Metrics > Web Analytics > Enable. No code change needed. It is cookie-free, so no cookie banner.
 4. **Domain**: Pages project > Custom domains > Set up a domain.
+
+## What lands in Kit
+
+Every email the site collects goes to Kit: the waitlist forms, "Notify me" and "Email me if you make it" on a piece, and the idea form when an email is given. Each subscriber gets these tags, which you can use to build segments:
+
+| Tag | Meaning |
+| --- | --- |
+| `alveo:waitlist` | Everyone |
+| `alveo:src:hero`, `footer`, `modal`, `notify`, `piece`, `future`, `ideas` | Which form they used |
+| `alveo:piece:<piece>` | A piece they asked to be notified about, or picked as most exciting |
+| `alveo:vote:<piece>:love`, `maybe` or `pass` | Their vote on a piece |
+
+Votes are tagged for anyone who has given an email in the same browser, whether they voted before or after joining. A changed vote replaces the earlier vote tag. Votes from people who never give an email, vote comments and idea text have no subscriber to attach to, so they stay in the KV store and come out through the download links below.
 
 ## Tracking which creator sent a signup
 

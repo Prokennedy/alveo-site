@@ -1,15 +1,15 @@
 /* ALVEO waitlist endpoint (Cloudflare Pages Function), served at /api/waitlist.
 
-   POST  {email, interest, ref, src}   saves a signup
+   POST  {email, interest, ref, src, votes}   saves a signup. votes is {piece: love|maybe|pass} from this browser.
    GET   ?key=ADMIN_KEY                downloads every signup as CSV (needs the KV store)
 
    Settings, all in Cloudflare Pages > Settings. At least one of the first two must be set.
-   KIT_API_KEY   secret   Kit v4 API key. Each signup is added to Kit and tagged.
+   KIT_API_KEY   secret   Kit v4 API key. Each signup is added to Kit and tagged by source, piece and vote (see lib/kit.js).
    WAITLIST      KV binding. Each signup is also kept here with the piece and the referrer.
-   KIT_TAG_IDS   optional, comma separated Kit tag ids. Defaults to the two ALVEO tags.
+   KIT_TAG_IDS   optional, comma separated ids of extra Kit tags to add to every signup.
    ADMIN_KEY     optional secret that unlocks the CSV download.
 */
-const DEFAULT_TAGS = '26704383,26704384'; // source:alveo-waitlist, brand:alveo
+import { isPiece, kitSubscribe, validEmail, voteTag, VOTES } from '../../lib/kit.js';
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const clip = (v, n = 80) => String(v == null ? '' : v).replace(/[^\w .:/@+-]/g, '').slice(0, n);
@@ -23,7 +23,7 @@ export async function onRequestPost({ request, env }) {
 
   if (d.company) return json({ ok: true }); // hidden field only bots fill in
   const email = String(d.email || '').trim().toLowerCase();
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ ok: false, error: 'invalid_email' }, 400);
+  if (!validEmail(email)) return json({ ok: false, error: 'invalid_email' }, 400);
 
   const interest = clip(d.interest), ref = clip(d.ref), src = clip(d.src);
   let saved = false;
@@ -49,12 +49,11 @@ export async function onRequestPost({ request, env }) {
 
   if (env.KIT_API_KEY) {
     try {
-      const headers = { 'content-type': 'application/json', 'X-Kit-Api-Key': env.KIT_API_KEY };
-      const r = await fetch('https://api.kit.com/v4/subscribers', { method: 'POST', headers, body: JSON.stringify({ email_address: email }) });
-      if (!r.ok) throw new Error('kit ' + r.status);
-      const tags = String(env.KIT_TAG_IDS || DEFAULT_TAGS).split(',').map(s => s.trim()).filter(Boolean);
-      await Promise.all(tags.map(id =>
-        fetch('https://api.kit.com/v4/tags/' + id + '/subscribers', { method: 'POST', headers, body: JSON.stringify({ email_address: email }) })));
+      const names = [];
+      if (['hero', 'footer', 'modal', 'notify', 'piece', 'future', 'ideas'].includes(src)) names.push('alveo:src:' + src);
+      if (isPiece(interest)) names.push('alveo:piece:' + interest);
+      for (const [p, v] of Object.entries(d.votes && typeof d.votes === 'object' ? d.votes : {})) if (isPiece(p) && VOTES.includes(v)) names.push(voteTag(p, v));
+      await kitSubscribe(env, email, names);
       saved = true;
     } catch (e) { problems.push('kit'); console.log('Kit signup failed', e && e.message); }
   }
