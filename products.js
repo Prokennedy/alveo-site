@@ -1,5 +1,10 @@
 /* ALVEO catalog. This is the only file you edit to add, remove or reorder pieces.
 
+   TWO LISTS
+   products  the Drop 01 pieces (home page and Drop 01 page)
+   future    pieces held for a later drop (Future drops page, where visitors vote on them)
+   To move a piece between drops, cut its block from one list and paste it in the other.
+
    TO ADD A PIECE
    1. Drop its photos in the img/ folder (JPG, about 1200 px wide, portrait 4:5 looks best).
    2. Copy one block below, change the text, and list the photo file names in imgs.
@@ -7,15 +12,17 @@
    3. Save, commit, push. The site updates itself in about a minute.
 
    FIELDS
-   slug    short id used in the page link, lowercase with dashes, must be unique
+   slug    short id used in the page link and in the feedback export. Lowercase with dashes, unique.
    name    display name
    cat     small label under the name
-   group   ear | neck | wrist | apparel   (drives the filter buttons)
-   metal   gold | steel | mixed           (drives the color dot and the tone filter)
+   group   ear | neck | wrist | ring | apparel   (drives the filter buttons)
+   metal   gold | steel | mixed                  (drives the color dot and the tone filter)
+   cord    true for cord pieces (adds a charcoal dot)
    finish  finish line on the piece page
    mech    "How it holds" line on the piece page
-   sizes   optional, for example ['S/M','M/L']. Leave out for one-size pieces.
-   tag     optional badge on the photo. Defaults to "Coming soon".
+   fit     "Fit" line on the piece page. Leave out for "One size".
+   sizes   optional, for example ['S','M','L']. Leave out for one-size pieces.
+   tag     optional badge on the photo
    imgs    photo list. Either 'file.jpg' or {file:'file.jpg', cap:'Worn'}.
            A piece with no photos yet still shows, with a stone placeholder.
    desc    one short paragraph
@@ -24,79 +31,124 @@ window.ALVEO = {
 
   products: [
     { slug:'ripple-conch-cuff', name:'The Ripple Conch Cuff', cat:'Ear cuff, no piercing', group:'ear', metal:'gold',
-      finish:'Satin-brushed steel, gold PVD', mech:'Ergonomic tension-fit sculpted bean',
+      finish:'Satin Steel or Satin Gold PVD', mech:'Slides over the upper ear and rests in the conch. No piercing, no bending.',
       imgs:[{file:'01-ripple-conch-cuff-hero.jpg',cap:'Studio'},{file:'01-ripple-conch-cuff-macro.jpg',cap:'Macro'},{file:'01-ripple-conch-cuff-model-female.jpg',cap:'Worn'}],
-      desc:'Bold sculptural presence with zero commitment. Modeled after a river stone worn smooth by current, The Ripple Conch Cuff hugs the mid-ear cartilage using calibrated tension, staying secure from morning coffee to late-night flights without a single piercing.' },
+      desc:'Bold sculptural presence with zero commitment. Modeled after a river stone worn smooth by current, The Ripple Conch Cuff slides over the upper ear and rests in the mid-ear cartilage, no piercing and no bending required. Finished in our signature satin-brushed sheen.' },
 
-    { slug:'split-stone-collar', name:'The Split-Stone Collar', cat:'Necklace', group:'neck', metal:'steel', tag:'Statement piece',
-      finish:'Satin-brushed steel', mech:'Semi-rigid open torque with negative-space front',
-      imgs:[{file:'02-split-stone-collar-hero.jpg',cap:'Studio'},{file:'02-split-stone-collar-macro.jpg',cap:'Macro'},{file:'02-split-stone-collar-model-female.jpg',cap:'Worn'}],
-      desc:'A gallery object designed to rest on the collarbone. The Split-Stone Collar eliminates clasps altogether, using a semi-rigid open torque that flexes gently over the neck and swells into two chunky, asymmetrical river-stone bulbs at the front, separated by a sharp sliver of negative space.' },
+    { slug:'double-crest-ear-cuff', name:'The Double-Crest Ear Cuff', cat:'Ear cuff, no piercing', group:'ear', metal:'mixed',
+      finish:'Two-tone: one satin steel ridge, one gold PVD ridge', mech:'One piece with two fused ridges. Slides on, no moving parts.',
+      imgs:[{file:'alv-002-double-crest-ear-cuff-macro-2.jpg',cap:'Studio'},{file:'alv-002-double-crest-ear-cuff-macro-4.jpg',cap:'Macro'},{file:'alv-002-double-crest-ear-cuff-model.jpg',cap:'Worn'}],
+      desc:'A curated ear stack in a single sculptural piece. Two fused river-stone ridges, one raw satin steel and one gold, hug the curve of the ear through a calibrated entry gap with zero moving parts and no piercing needed.' },
 
-    { slug:'counterweight-lariat', name:'The Counterweight Lariat', cat:'Necklace', group:'neck', metal:'gold',
-      finish:'Satin-brushed steel, gold PVD', mech:'Gravity-held hollow pebble ring and curved bean bar',
-      imgs:[{file:'03-counterweight-lariat-hero.jpg',cap:'Studio'},{file:'03-counterweight-lariat-macro.jpg',cap:'Macro'},{file:'set-neck.jpg',cap:'With the Collar'}],
-      desc:'Motion, balance, and zero visible hardware. A fluid 4mm snake chain ends in two seamless terminals: an irregular hollow ring and a curved river-stone bean. Thread the bean through the loop and let gravity hold it, cinched as a choker or draped low as a Y-necklace.' },
+    { slug:'wave-ear-climber', name:'The Wave Ear Climber', cat:'Earrings, pierced', group:'ear', metal:'steel',
+      finish:'Satin Steel or Satin Gold PVD', mech:'Threads through one lobe piercing and anchors on a concealed rear pin.',
+      imgs:[{file:'alv-003-wave-ear-climber-hero.jpg',cap:'Studio'},{file:'alv-003-wave-ear-climber-macro.jpg',cap:'Macro'},{file:'alv-003-wave-ear-climber-model.jpg',cap:'Worn'}],
+      desc:'Refined ear architecture from a single standard lobe piercing. Sculpted as a sleek, undulating S-curve of satin-brushed steel that swells softly at the center and tapers to water-worn tips, it threads through the lobe and anchors cleanly via a concealed rear tension pin.' },
 
-    { slug:'asymmetric-swell-choker', name:'The Asymmetric Swell Choker', cat:'Necklace', group:'neck', metal:'steel',
-      finish:'Satin-brushed steel', mech:'Herringbone ribbon with rear sliding pebble adjuster',
-      imgs:[{file:'04-asymmetric-swell-choker-hero.jpg',cap:'Studio'},{file:'04-asymmetric-swell-choker-macro.jpg',cap:'Macro'},{file:'04-asymmetric-swell-choker-model-female.jpg',cap:'Worn'}],
-      desc:'Our sculptural take on the herringbone chain. A flat, liquid-drape 6mm satin ribbon flows into an elongated, off-center river-stone swell with no jump rings or seams. At the back, a sliding pebble replaces the extender chain.' },
-
-    { slug:'split-stone-wrist-cuff', name:'The Split-Stone Wrist Cuff', cat:'Bracelet', group:'wrist', metal:'gold', sizes:['S/M','M/L'],
-      finish:'Satin-brushed steel, gold PVD', mech:'Open cuff with asymmetrical pebble terminals',
-      imgs:[{file:'05-split-stone-wrist-cuff-hero.jpg',cap:'Studio'},{file:'05-split-stone-wrist-cuff-macro.jpg',cap:'Macro'},{file:'05-split-stone-wrist-cuff-model-female.jpg',cap:'Worn'}],
-      desc:'The wrist counterpart to the Split-Stone Collar. Tapered around the underside of the wrist for all-day comfort, this open cuff swells into two water-worn droplet terminals separated by a clean diagonal gap.' },
-
-    { slug:'bypass-pebble-ring', name:'The Bypass Pebble Ring', cat:'Ring', group:'wrist', metal:'steel', sizes:['US 5 to 7','US 8 to 10'],
-      finish:'Satin-brushed steel', mech:'Open-gap bypass across a three-size range',
-      imgs:[{file:'06-bypass-pebble-ring-hero.jpg',cap:'Studio'},{file:'06-bypass-pebble-ring-macro.jpg',cap:'Macro'},{file:'06-bypass-pebble-ring-model-female.jpg',cap:'Worn'}],
-      desc:'Adjustable rings should not look like flimsy wire bands. Two thick, water-smoothed stones curve past each other across the finger, framed by a diagonal slit of negative space, so it moves from index to ring finger or between hands.' },
-
-    { slug:'magnetic-stone-cord', name:'The Magnetic Stone Cord', cat:'Bracelet', group:'wrist', metal:'gold', cord:true, sizes:['16 cm','18 cm','20 cm'],
-      finish:'Matte charcoal cord, satin steel clasp in gold PVD', mech:'Waterproof cord with concealed magnetic clasp',
-      imgs:[{file:'07-magnetic-stone-cord-preview.jpg',cap:'Preview'},{file:'set-wrist-hand.jpg',cap:'Wrist and hand set'}],
-      desc:'Tactile contrast built for daily movement. Matte charcoal waterproof cord flows into a single curved, satin-brushed river stone hiding magnets inside a hairline seam. It snaps shut one-handed and shrugs off water, sweat, and salt air.' },
-
-    { slug:'wave-ear-climber', name:'The Wave Ear Climber', cat:'Earrings, pierced pair', group:'ear', metal:'steel',
-      finish:'Satin-brushed steel', mech:'Single-piercing S-curve with concealed post',
-      imgs:[{file:'08-wave-ear-climber-preview.jpg',cap:'Preview'},{file:'set-ear-apparel.jpg',cap:'Ear and apparel set'}],
-      desc:'High-impact ear architecture from a single lobe piercing. A thick, undulating S-curve of satin-brushed steel threads through the lobe and sweeps up the contour of the ear. The post hides behind the curve, giving the look of several piercings in one motion.' },
+    { slug:'yin-yang-pebble-studs', name:'The Yin-Yang Pebble Studs', cat:'Earrings, pierced', group:'ear', metal:'mixed',
+      finish:'Mismatched pair: one Satin Steel, one Satin Gold PVD', mech:'Steel posts with friction backs.',
+      imgs:[{file:'alv-013-yin-yang-pebble-studs-hero.jpg',cap:'Studio'},{file:'alv-013-yin-yang-pebble-studs-macro.jpg',cap:'Macro'},{file:'alv-013-yin-yang-pebble-studs-model.jpg',cap:'Worn'}],
+      desc:'Built-in mixed metals, zero guesswork. Sold intentionally as an asymmetrical pair, one raw satin-brushed steel and one muted gold PVD, these chunky river-stone domes bridge gold and silver stacks, double up cleanly on one ear, or split easily with a partner.' },
 
     { slug:'yin-yang-huggies', name:'The Yin-Yang Huggies', cat:'Earrings, pierced', group:'ear', metal:'mixed',
-      finish:'One gold PVD, one satin steel', mech:'Mismatched chunky domes with recessed clicker hinges',
-      imgs:[{file:'09-yin-yang-huggies-preview.jpg',cap:'Preview'},{file:'set-ear-apparel.jpg',cap:'Ear and apparel set'}],
-      desc:'Built-in mixed tones. Sold as an asymmetrical pair, one warm gold and one cool steel, these chunky river-stone domes close with flush, recessed clickers that disappear into the silhouette. Wear them mismatched, doubled on one ear, or split the pair.' },
+      finish:'Mismatched pair: one satin gold PVD, one satin steel', mech:'Chunky domes that hug the lobe. Closure is being finalized.',
+      imgs:[{file:'09-yin-yang-huggies-preview.jpg',cap:'Preview'},{file:'set-ear-apparel.jpg',cap:'Early group shot'}],
+      desc:'Built-in mixed metals, zero guesswork. Sold intentionally as an asymmetrical pair, one warm satin gold and one cool satin steel, these chunky, bulbous river-stone domes sit close to the lobe. Wear them mismatched, doubled on one ear, or split the pair.' },
+
+    { slug:'counterweight-lariat', name:'The Counterweight Lariat', cat:'Necklace', group:'neck', metal:'gold',
+      finish:'All gold PVD, or satin steel chain with gold stones', mech:'Thread the bean through the ring and gravity holds it. No clasp.',
+      fit:'One size, 22 in / 56 cm',
+      imgs:[{file:'alv-005-counterweight-lariat-hero.jpg',cap:'Studio'},{file:'alv-005-counterweight-lariat-macro.jpg',cap:'Macro'},{file:'alv-005-counterweight-lariat-model.jpg',cap:'Worn'}],
+      desc:'Motion, balance and no visible clasp. A fluid snake chain anchors into an irregular river-stone ring, while the other end finishes in a curved sculpted bean. Thread the bean through the ring and let gravity hold your drape, high at the collarbone or low over knitwear.' },
+
+    { slug:'asymmetric-swell-choker', name:'The Asymmetric Swell Choker', cat:'Necklace', group:'neck', metal:'steel',
+      finish:'Satin-brushed steel', mech:'Herringbone ribbon with a sliding pebble adjuster at the back.',
+      fit:'One size, adjustable',
+      imgs:[{file:'04-asymmetric-swell-choker-hero.jpg',cap:'Studio'},{file:'04-asymmetric-swell-choker-macro.jpg',cap:'Macro'},{file:'04-asymmetric-swell-choker-model-female.jpg',cap:'Worn'}],
+      desc:'Our sculptural reimagining of the classic herringbone chain. A flat, liquid-drape satin-brushed ribbon flows seamlessly into an elongated, off-center river-stone swell, free of jump rings, seams, or interruptions. Around the back, a sliding pebble replaces dangling extender chains.' },
+
+    { slug:'split-stone-wrist-cuff', name:'The Split-Stone Wrist Cuff', cat:'Bracelet', group:'wrist', metal:'gold',
+      finish:'Satin Steel, Satin Gold PVD or two-tone', mech:'Rigid open oval. Slips over the narrow side of the wrist. No clasp, no hinge.',
+      fit:'Sizing to be confirmed',
+      imgs:[{file:'alv-007-split-stone-wrist-cuff-hero.jpg',cap:'Studio'},{file:'alv-007-split-stone-wrist-cuff-macro.jpg',cap:'Macro'},{file:'alv-007-split-stone-wrist-cuff-model.jpg',cap:'Worn'}],
+      desc:'Heavy, gallery-grade presence on the wrist. Cast as a rigid oval in 316L steel, this open cuff tapers underneath and swells into two asymmetrical river-stone bulbs separated by a crisp diagonal slit. It slips over the narrow side of the wrist with no clasp or hinge.' },
+
+    { slug:'pebble-bolo-cord', name:'The Pebble Bolo Cord', cat:'Bracelet', group:'wrist', metal:'gold', cord:true,
+      finish:'Matte charcoal cord with a gold PVD steel pebble', mech:'Two cords glide through the pebble. Pull the end beads to cinch.',
+      fit:'One size, adjustable',
+      imgs:[{file:'alv-008-pebble-bolo-cord-hero.jpg',cap:'Studio'},{file:'alv-008-pebble-bolo-cord-macro.jpg',cap:'Macro'},{file:'alv-008-pebble-bolo-cord-model.jpg',cap:'Worn'}],
+      desc:'Tactile contrast built for daily movement. Two strands of matte charcoal cord glide through a curved, silicone-lined gold steel pebble. Pull the end beads to cinch or loosen it to fit your wrist.' },
+
+    { slug:'tide-slide-chain-bracelet', name:'The Tide-Slide Chain Bracelet', cat:'Bracelet', group:'wrist', metal:'mixed',
+      finish:'Two-tone: steel chain with a gold PVD pebble and droplets', mech:'Two chain strands glide through the pebble slider. Zero clasps.',
+      fit:'One size, adjustable',
+      imgs:[{file:'alv-012-tide-slide-chain-bracelet-hero.jpg',cap:'Studio'},{file:'alv-012-tide-slide-chain-bracelet-macro.jpg',cap:'Macro'},{file:'alv-012-tide-slide-chain-bracelet-model.jpg',cap:'Worn'}],
+      desc:'An everyday all-metal chain bracelet with zero clasps or dangling extenders. Two parallel strands of satin-brushed steel box chain glide smoothly through a curved gold river-stone pebble lined with a hidden silicone core, cinching effortlessly to any wrist and finishing in two weighted droplet beads.' },
+
+    { slug:'bypass-pebble-ring', name:'The Bypass Pebble Ring', cat:'Ring', group:'ring', metal:'steel', sizes:['S (US 6)','M (US 7.5)','L (US 9)'],
+      finish:'Satin Steel, Satin Gold PVD or two-tone', mech:'Rigid open-gap ring in three sizes.',
+      imgs:[{file:'06-bypass-pebble-ring-hero.jpg',cap:'Studio'},{file:'06-bypass-pebble-ring-macro.jpg',cap:'Macro'},{file:'06-bypass-pebble-ring-model-female.jpg',cap:'Worn'}],
+      desc:'Two substantial, water-worn stones curve past each other across the finger, separated by a diagonal channel of negative space. Cast in rigid 316L stainless steel in three sizes, S, M and L.' },
+
+    { slug:'basin-signet-ring', name:'The Basin Signet Ring', cat:'Ring', group:'ring', metal:'mixed', sizes:['S (US 6)','M (US 7.5)','L (US 9)'],
+      finish:'Two-tone: steel body with a gold PVD well', mech:'Rigid ring with a beveled open channel at the back for knuckle clearance.',
+      imgs:[{file:'alv-011-basin-signet-ring-hero.jpg',cap:'Studio'},{file:'alv-011-basin-signet-ring-macro.jpg',cap:'Macro'},{file:'alv-011-basin-signet-ring-model.jpg',cap:'Worn'}],
+      desc:'A sculptural take on the classic signet, softened into a palm-worn river stone. Cast in rigid 316L stainless steel with a shallow gold concave well sheltered from daily wear, it features a subtle beveled open channel at the back of the band for effortless knuckle clearance across three streamlined sizes.' }
+  ],
+
+  /* Held for a later drop. These show on the Future drops page with voting. */
+  future: [
+    { slug:'twin-tide-ear-jacket', name:'The Twin-Tide Ear Jacket', cat:'Earrings, pierced', group:'ear', metal:'mixed', tag:'In design',
+      finish:'Two-tone: steel stud with a gold PVD lower arc', mech:'Stud post with a hidden three-position rear stem.',
+      imgs:[{file:'alv-004-twin-tide-ear-jacket-macro-3.jpg',cap:'Studio'},{file:'alv-004-twin-tide-ear-jacket-model.jpg',cap:'Worn'},{file:'alv-004-twin-tide-ear-jacket-model-2.jpg',cap:'Worn'}],
+      desc:'Two organic forms, one fluid profile. A smooth satin-steel pebble stud sits at the front of the lobe while a larger gold crescent cradles below on a hidden three-position rear stem, so you set the drop that suits your ear.' },
+
+    { slug:'molten-drop-pendant', name:'The Molten Drop Pendant', cat:'Necklace', group:'neck', metal:'mixed',
+      finish:'Two-tone: steel body with a recessed gold PVD well', mech:'The chain glides through a hidden tunnel behind the stone. No jump rings.',
+      fit:'One size, 20 in / 51 cm',
+      imgs:[{file:'alv-006-molten-drop-pendant-macro-2.jpg',cap:'Studio'},{file:'alv-006-molten-drop-pendant-macro.jpg',cap:'Macro'},{file:'alv-006-molten-drop-pendant-model.jpg',cap:'Worn'}],
+      desc:'A palm-smoothed steel pendant with a recessed gold hollow that catches soft light while staying sheltered from daily wear. A hidden rear tunnel lets the chain glide behind the stone with no jump rings.' },
+
+    { slug:'sculpted-pin-brooch', name:'The Sculpted Pin Brooch', cat:'Apparel', group:'apparel', metal:'mixed',
+      finish:'Two-tone: steel stone with a gold well', mech:'Flush locking bar pin on the back.',
+      imgs:[{file:'alv-010-sculpted-pin-brooch-hero.jpg',cap:'Studio'},{file:'alv-010-sculpted-pin-brooch-macro.jpg',cap:'Back'},{file:'alv-010-sculpted-pin-brooch-model.jpg',cap:'Worn'}],
+      desc:'Tailoring hardware reimagined as a tactile art object. Shaped like a palm-smoothed river stone with a recessed gold thumbprint well, it fastens to blazers, coats, scarves or knits with a flush locking bar pin.' },
+
+    { slug:'split-stone-collar', name:'The Split-Stone Collar', cat:'Necklace', group:'neck', metal:'steel', tag:'Statement piece',
+      finish:'Satin-brushed steel', mech:'Open collar with a negative-space front. Fastening still being worked out.',
+      imgs:[{file:'02-split-stone-collar-hero.jpg',cap:'Studio'},{file:'02-split-stone-collar-macro.jpg',cap:'Macro'},{file:'02-split-stone-collar-model-female.jpg',cap:'Worn'}],
+      desc:'A gallery object designed to rest on the collarbone. An open collar that swells into two chunky, asymmetrical river-stone bulbs at the front, separated by a sharp sliver of negative space. The big sibling of the Split-Stone Wrist Cuff.' },
+
+    { slug:'magnetic-stone-cord', name:'The Magnetic Stone Cord', cat:'Bracelet', group:'wrist', metal:'gold', cord:true,
+      finish:'Matte charcoal cord with a gold PVD steel stone', mech:'A concealed magnetic clasp inside the stone.',
+      imgs:[{file:'07-magnetic-stone-cord-preview.jpg',cap:'Preview'}],
+      desc:'Matte charcoal cord flows into a single curved, satin-brushed river stone with magnets hidden inside a hairline seam, so it closes one-handed with a click.' },
 
     { slug:'magnetic-stone-brooch', name:'The Magnetic Stone Brooch', cat:'Apparel', group:'apparel', metal:'gold',
-      finish:'Satin-brushed steel, gold PVD', mech:'Concave river stone with pin-free magnet backing',
-      imgs:[{file:'10-magnetic-stone-brooch-preview.jpg',cap:'Preview'},{file:'set-ear-apparel.jpg',cap:'Ear and apparel set'}],
-      desc:'Tailoring hardware as a tactile object. Shaped like a palm-smoothed river stone with a thumbprint concavity, it holds to wool blazers, trench lapels, heavy knits, or canvas caps with a concealed magnetic backplate. No pins and no snags.' }
+      finish:'Satin-brushed steel, gold PVD', mech:'A concealed magnetic backplate. No pin.',
+      imgs:[{file:'10-magnetic-stone-brooch-preview.jpg',cap:'Preview'}],
+      desc:'Tailoring hardware as a tactile object. Shaped like a palm-smoothed river stone with a thumbprint concavity, it holds to blazers, lapels, heavy knits or caps with a concealed magnetic backplate. No pins and no snags.' }
   ],
 
   /* Photos used outside the product cards. Swap the file names to change them. */
   feature: {
-    heroMain:  {file:'02-split-stone-collar-model-female.jpg', alt:'The Split-Stone Collar worn on the collarbone'},
-    heroSmall: {file:'06-bypass-pebble-ring-macro.jpg', alt:'The Bypass Pebble Ring', slug:'bypass-pebble-ring'},
-    homeA:     {file:'05-split-stone-wrist-cuff-model-female.jpg', alt:'The Split-Stone Wrist Cuff worn with linen'},
-    homeB:     {file:'01-ripple-conch-cuff-model-female.jpg', alt:'The Ripple Conch Cuff worn on the ear'},
-    storyA:    {file:'04-asymmetric-swell-choker-model-female.jpg', alt:'The Asymmetric Swell Choker worn with a knit'},
-    storyB:    {file:'04-asymmetric-swell-choker-macro.jpg', alt:''},
-    storyC:    {file:'06-bypass-pebble-ring-model-female.jpg', alt:'The Bypass Pebble Ring worn'},
-    storyD:    {file:'03-counterweight-lariat-macro.jpg', alt:''}
+    heroMain:  {file:'alv-005-counterweight-lariat-model.jpg', alt:'The Counterweight Lariat worn low over a knit top'},
+    heroSmall: {file:'alv-011-basin-signet-ring-macro.jpg', alt:'The Basin Signet Ring', slug:'basin-signet-ring'},
+    homeA:     {file:'alv-007-split-stone-wrist-cuff-model.jpg', alt:'The Split-Stone Wrist Cuff worn with a knit'},
+    homeB:     {file:'alv-002-double-crest-ear-cuff-model.jpg', alt:'The Double-Crest Ear Cuff worn on the ear'},
+    storyA:    {file:'alv-012-tide-slide-chain-bracelet-model.jpg', alt:'The Tide-Slide Chain Bracelet worn with linen'},
+    storyB:    {file:'alv-013-yin-yang-pebble-studs-macro.jpg', alt:''},
+    storyC:    {file:'alv-011-basin-signet-ring-model.jpg', alt:'The Basin Signet Ring worn'},
+    storyD:    {file:'alv-008-pebble-bolo-cord-macro.jpg', alt:''},
+    futureTile:{file:'alv-006-molten-drop-pendant-macro.jpg', alt:'The Molten Drop Pendant'},
+    ideasTile: {file:'alv-003-wave-ear-climber-macro.jpg', alt:'The Wave Ear Climber'}
   },
 
-  /* The three wide "wear it as a set" tiles. Remove a line to hide a tile. */
-  sets: [
-    {group:'ear',   label:'Ear and apparel', file:'set-ear-apparel.jpg'},
-    {group:'neck',  label:'Neck',            file:'set-neck.jpg'},
-    {group:'wrist', label:'Wrist and hand',  file:'set-wrist-hand.jpg'}
-  ],
-
-  /* Site-wide words and links. Leave a social link empty to hide it. */
+  /* Site-wide words and links. Leave a social link empty to hide it.
+     madeIn stays empty until the supply chain is confirmed (FTC "Made in USA" standard). */
   site: {
-    ribbon: 'The first drop is in the works. Join the waitlist for first access.',
-    madeIn: 'Made in the U.S.',
+    ribbon: 'Drop 01 is in prototyping. Join the waitlist and tell us what to make next.',
+    madeIn: '',
     instagram: '',
     tiktok: '',
     email: ''
