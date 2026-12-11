@@ -14,7 +14,10 @@
 <meta property="og:site_name" content="ALVEO">
 <link rel="canonical" href="https://alveojewelry.com/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E2225'/%3E%3Cellipse cx='32' cy='33' rx='20' ry='14' fill='%23DCC592' transform='rotate(-18 32 33)'/%3E%3C/svg%3E">
+<link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/img/brand/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png" sizes="180x180">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&display=swap">
 <style>
@@ -60,7 +63,8 @@ h1 em,h2 em,h3 em{font-style:italic;font-weight:300}
 .ribbon b{color:var(--gold-hi);font-weight:500}
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(30,34,37,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--chalk);border-bottom:1px solid var(--line-dark)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:64px}
-.logo{font-family:var(--display);font-variation-settings:"SOFT" 100;font-weight:400;font-size:1.5rem;letter-spacing:.28em;text-decoration:none;padding-left:.28em}
+.logo{display:block;line-height:0;text-decoration:none;flex:none}
+.logo img{display:block;height:30px;width:auto}
 .nav-links{display:flex;gap:clamp(.9rem,3vw,2.2rem);align-items:center;font-size:.9rem}
 .nav-links a{text-decoration:none;position:relative;padding-block:.4em}
 .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold-hi);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
@@ -70,7 +74,7 @@ h1 em,h2 em,h3 em{font-style:italic;font-weight:300}
 .bag-count{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;border-radius:999px;background:var(--gold);color:#1b1608;font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums}
 .bag-count.bump{animation:bump .5s var(--ease)}
 @keyframes bump{40%{transform:scale(1.45)}}
-@media(max-width:560px){.nav-links .hide-s{display:none}.logo{font-size:1.25rem}}
+@media(max-width:560px){.nav-links .hide-s{display:none}.logo img{height:26px}}
 
 /* views */
 [data-view]{animation:viewin .6s var(--ease)}
@@ -228,7 +232,7 @@ svg .tb{transform-box:view-box}
 
 footer.site{background:var(--slate);color:var(--mute-on-dark);border-top:1px solid var(--line-dark);padding-block:2.5rem;font-size:.85rem}
 footer.site .wrap{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;align-items:end}
-footer.site .logo{color:var(--chalk);font-size:2.2rem;padding:0}
+footer.site .logo img{height:46px}
 footer.site a{text-decoration:none;margin-left:1.4rem}
 footer.site a:hover{color:var(--chalk)}
 
@@ -396,7 +400,7 @@ footer.site .soc a{margin:0 1.4rem 0 0}
 <body>
 <div class="ribbon"><div class="wrap" id="ribbon"></div></div>
 <nav class="nav" aria-label="Main"><div class="wrap">
-  <a class="logo" href="#home" aria-label="ALVEO home">ALVEO</a>
+  <a class="logo" href="#home" aria-label="ALVEO home"><img src="/img/brand/alveo-lockup-horizontal-palegold.svg" alt="ALVEO" width="128" height="30"></a>
   <div class="nav-links">
     <a href="#collection" data-nav="collection">Drop 01</a>
     <a href="#future" data-nav="future">Future drops</a>
@@ -409,7 +413,7 @@ footer.site .soc a{margin:0 1.4rem 0 0}
 <main id="app"></main>
 
 <footer class="site"><div class="wrap">
-  <div><div class="logo">ALVEO</div><div style="margin-top:.6rem">Sculpted by stillness. Made to live in.</div><div class="soc" id="soc" style="margin-top:.8rem"></div></div>
+  <div><div class="logo"><img src="/img/brand/alveo-lockup-horizontal-palegold.svg" alt="ALVEO" width="196" height="46"></div><div style="margin-top:.6rem">Sculpted by stillness. Made to live in.</div><div class="soc" id="soc" style="margin-top:.8rem"></div></div>
   <div style="text-align:right"><div><a href="#collection">Drop 01</a><a href="#future">Future drops</a><a href="#ideas">Your ideas</a><a href="#story">Story</a><a href="#privacy">Privacy</a></div>
   <div style="margin-top:.6rem">© <span id="yr"></span> ALVEO. Drop 01 is currently in prototyping. Images are concept renders. <span id="madeIn"></span></div></div>
 </div></footer>
