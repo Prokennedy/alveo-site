@@ -12,17 +12,26 @@ Pre-launch brand site with an email waitlist, voting on future-drop pieces, and 
 | `functions/api/waitlist.js` | Saves waitlist signups (runs on Cloudflare). |
 | `functions/api/feedback.js` | Saves votes on pieces and "What would you like to see?" suggestions (runs on Cloudflare). |
 
+## Page addresses and search
+
+Every page has a real address: `/drop-01/`, `/future-drops/`, `/ideas/`, `/story/`, `/privacy/` and `/pieces/<slug>/` for each piece. Old links like `/#p-<slug>` still work and move to the new address, keeping `?ref=`.
+
+`tools/build-pages.js` writes a page for each address with its own title, description, share image, structured data (schema.org) and a plain-text copy for crawlers, plus `sitemap.xml` and `404.html`. Titles and descriptions come from `seo.js`. Only the parts of `index.html` between the `<!--seo:...-->` markers are generated; edit the rest of `index.html` as before.
+
+Creator links: point them at the piece, for example `https://alveojewelry.com/pieces/counterweight-lariat/?ref=name`.
+
 ## Add or swap a piece
 
 1. Put the photos in `img/`.
 2. In `products.js`, copy one block in `products` (Drop 01) or `future` (Future drops page), change the words, and list the photo file names in `imgs`. The first photo is the card image. To move a piece between drops, cut its block from one list and paste it in the other.
-3. Commit and push.
+3. Optional: give it a `seo` phrase, the words people search for (for example `'Clasp-free lariat necklace'`). It becomes part of the page title.
+4. Run `node tools/build-pages.js` (or let Cloudflare run it, see below), then commit and push.
 
 A piece with no photos still shows, with a stone placeholder, so a design can be listed before its shots are ready. The piece count, filters and "sits well with" rows update on their own.
 
 ## Go live (one time)
 
-1. **Cloudflare Pages**: Workers & Pages > Create > Pages > Connect to Git > pick this repository. Framework preset: None. Build command: `exit 0` (this is what makes the `/api` functions deploy). Output directory: `/`. Deploy.
+1. **Cloudflare Pages**: Workers & Pages > Create > Pages > Connect to Git > pick this repository. Framework preset: None. Build command: `node tools/build-pages.js` (this rebuilds the piece pages and sitemap on every push, and makes the `/api` functions deploy; `exit 0` also works but then you must run the builder yourself before pushing). Output directory: `/`. Deploy.
 2. **Waitlist storage** (Pages project > Settings):
    - Variables and Secrets > add secret `KIT_API_KEY` with a v4 API key from the ALVEO Kit account (Kit > Settings > Developer). Every email is added to Kit and tagged. The tags are created in Kit by the site the first time each is needed, so there is nothing to set up in Kit.
    - **Required for feedback:** Storage & Databases > KV > create a namespace called `alveo-waitlist`, then Settings > Bindings > add KV binding named `WAITLIST`. Votes and suggestions are saved only here. It also keeps which piece each person asked about and which link sent them.
