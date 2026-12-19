@@ -27,7 +27,7 @@ const counts = { drop: drop.length, future: future.length };
 
 const ORG = {
   '@type': 'Organization', '@id': SITE + '/#org', name: 'ALVEO', url: SITE + '/',
-  logo: SITE + '/img/brand/apple-touch-icon.png', description: SEO.LINE,
+  logo: SITE + '/img/brand/apple-touch-icon.png?v=2', description: SEO.LINE,
   sameAs: ['instagram', 'tiktok', 'pinterest', 'youtube', 'linkedin', 'facebook', 'x', 'threads', 'bluesky']
     .map(k => A.site && A.site[k]).filter(Boolean)
 };
