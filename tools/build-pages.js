@@ -42,15 +42,38 @@ function jsonld(view, p) {
     graph = [ORG, { '@type': 'WebSite', '@id': SITE + '/#site', name: 'ALVEO', url: SITE + '/', publisher: { '@id': SITE + '/#org' } }];
   } else if (view === 'product') {
     const list = p.drop === 'future' ? ['Future drops', '/future-drops/'] : ['Drop 01', '/drop-01/'];
-    graph = [{
-      '@type': 'Product', '@id': SITE + SEO.pathFor('product', p.slug) + '#product',
-      name: p.name, description: p.desc, sku: 'ALV-' + p.slug, category: p.cat,
-      image: (p.imgs || []).map(m => SITE + '/img/' + file(m)),
-      brand: { '@type': 'Brand', name: 'ALVEO' },
-      material: '316L stainless steel' + (/gold/i.test(p.finish || '') ? ', gold PVD' : '') + (p.cord ? ', cord' : ''),
-      url: SITE + SEO.pathFor('product', p.slug)
-      /* No offers until prices are public. Add price, availability, shipping and returns at pre-order. */
-    }, crumbs([['ALVEO', '/'], list, [p.name, SEO.pathFor('product', p.slug)]])];
+    const url = SITE + SEO.pathFor('product', p.slug);
+    const images = (p.imgs || []).map(m => SITE + '/img/' + file(m));
+    const trail = crumbs([['ALVEO', '/'], list, [p.name, SEO.pathFor('product', p.slug)]]);
+    if (typeof p.price === 'number' && p.price > 0) {
+      /* Priced piece: full Product with an offer, which is what Google needs for a product result.
+         Only give a piece a price in products.js once that price is also shown on its page. */
+      graph = [{
+        '@type': 'Product', '@id': url + '#product',
+        name: p.name, description: p.desc, sku: 'ALV-' + p.slug, category: p.cat,
+        image: images,
+        brand: { '@type': 'Brand', name: 'ALVEO' },
+        material: '316L stainless steel' + (/gold/i.test(p.finish || '') ? ', gold PVD' : '') + (p.cord ? ', cord' : ''),
+        url,
+        offers: {
+          '@type': 'Offer', url, price: p.price.toFixed(2), priceCurrency: p.currency || 'USD',
+          availability: 'https://schema.org/' + (p.availability || 'PreOrder'),
+          seller: { '@id': SITE + '/#org' }
+        }
+      }, trail];
+    } else {
+      /* No public price yet. Google rejects Product markup that has no offers, review or aggregateRating
+         ("Either offers, review, or aggregateRating should be specified"), and we will not invent a price
+         or ratings. So the piece is described as a page (ItemPage) until it has a price. */
+      graph = [{
+        '@type': 'ItemPage', '@id': url + '#page', url,
+        name: p.name, description: p.desc,
+        image: images, primaryImageOfPage: images[0] ? { '@type': 'ImageObject', url: images[0] } : undefined,
+        isPartOf: { '@type': 'WebSite', '@id': SITE + '/#site', name: 'ALVEO', url: SITE + '/' },
+        publisher: { '@id': SITE + '/#org', '@type': 'Organization', name: 'ALVEO', url: SITE + '/' },
+        breadcrumb: { '@id': url + '#crumbs' }
+      }, Object.assign({ '@id': url + '#crumbs' }, trail)];
+    }
   } else if (view === 'collection' || view === 'future') {
     const items = view === 'collection' ? drop : future;
     graph = [{
