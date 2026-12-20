@@ -18,6 +18,8 @@ Every page has a real address: `/drop-01/`, `/future-drops/`, `/ideas/`, `/story
 
 `tools/build-pages.js` writes a page for each address with its own title, description, share image, structured data (schema.org) and a plain-text copy for crawlers, plus `sitemap.xml` and `404.html`. Titles and descriptions come from `seo.js`. Only the parts of `index.html` between the `<!--seo:...-->` markers are generated; edit the rest of `index.html` as before.
 
+Piece pages are described to search engines as plain pages (`ItemPage`) while no prices are public, because Google rejects `Product` markup that has no price, review or rating. When a piece goes on sale, show its price on the page and add `price: 58` to its block in `products.js` (optional `availability: 'InStock'`, default `PreOrder`). The builder then writes full `Product` markup with an offer for that piece, which makes it eligible for product results in Google.
+
 Creator links: point them at the piece, for example `https://alveojewelry.com/pieces/counterweight-lariat/?ref=name`.
 
 ## Add or swap a piece
